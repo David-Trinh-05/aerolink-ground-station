@@ -3,23 +3,25 @@ setlocal
 
 cd /d "%~dp0"
 
-rem Override any of these by setting the variable before running the script.
-if not defined QT_DIR set "QT_DIR=C:\Qt\6.11.0\mingw_64"
-if not defined CMAKE_EXE set "CMAKE_EXE=C:\Qt\Tools\CMake_64\bin\cmake.exe"
-if not defined NINJA_EXE set "NINJA_EXE=C:\Qt\Tools\Ninja\ninja.exe"
-if not defined MINGW_DIR set "MINGW_DIR=C:\Qt\Tools\mingw1310_64"
+rem Relative tool directories are resolved from the checkout.
+if not defined QT_DIR set "QT_DIR=.\tools\qt"
+if not defined MINGW_DIR set "MINGW_DIR=.\tools\mingw"
+for %%D in ("%QT_DIR%") do set "QT_DIR=%%~fD"
+for %%D in ("%MINGW_DIR%") do set "MINGW_DIR=%%~fD"
+if not defined CMAKE_EXE for /f "delims=" %%I in ('where cmake.exe 2^>nul') do if not defined CMAKE_EXE set "CMAKE_EXE=%%I"
+if not defined NINJA_EXE for /f "delims=" %%I in ('where ninja.exe 2^>nul') do if not defined NINJA_EXE set "NINJA_EXE=%%I"
 
 set "QTFRAMEWORK_BYPASS_LICENSE_CHECK=1"
-set "PATH=%MINGW_DIR%\bin;%QT_DIR%\bin;C:\Qt\Tools\Ninja;%PATH%"
+set "PATH=%MINGW_DIR%\bin;%QT_DIR%\bin;%PATH%"
 
 if not exist "%CMAKE_EXE%" (
-    echo Khong tim thay CMake: %CMAKE_EXE%
+    echo Khong tim thay CMake. Them cmake vao PATH hoac dat CMAKE_EXE.
     pause
     exit /b 1
 )
 
 if not exist "%NINJA_EXE%" (
-    echo Khong tim thay Ninja: %NINJA_EXE%
+    echo Khong tim thay Ninja. Them ninja vao PATH hoac dat NINJA_EXE.
     pause
     exit /b 1
 )

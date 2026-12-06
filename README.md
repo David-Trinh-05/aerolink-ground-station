@@ -35,15 +35,15 @@ PC App <-> COM/USB <-> LoRa ground <-> LoRa air <-> UART/TELEM <-> Flight Contro
 run_cpp.bat
 ```
 
-Script sẽ configure, build, chạy test parser rồi mở app. Đường dẫn mặc định là `C:\Qt\6.11.0\mingw_64`. Nếu Qt cài ở chỗ khác, đặt biến môi trường trước khi chạy:
+Script sẽ configure, build, chạy test parser rồi mở app. Theo mặc định, script tìm Qt và MinGW trong `tools\qt` và `tools\mingw` của repo, cùng CMake và Ninja trên `PATH`. Nếu đã cài Qt và MinGW ở nơi khác, dùng một cặp tương thích và chỉ định thư mục trước khi chạy.
 
 ```bat
-set QT_DIR=D:\Qt\6.8.3\mingw_64
-set MINGW_DIR=D:\Qt\Tools\mingw1310_64
+set "QT_DIR=<thu-muc-Qt-mingw_64>"
+set "MINGW_DIR=<thu-muc-MinGW-tuong-thich>"
 run_cpp.bat
 ```
 
-Có thể override các biến `QT_DIR`, `CMAKE_EXE`, `NINJA_EXE`, `MINGW_DIR`.
+Có thể đặt `CMAKE_EXE` và `NINJA_EXE` để chỉ định file thực thi.
 
 ### CMake (mọi hệ điều hành)
 
