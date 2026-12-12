@@ -1,107 +1,107 @@
 # AeroLink Drone Ground Station
 
-Trạm điều khiển mặt đất (GCS) cho drone, viết bằng **C++17 / Qt 6**. App giao tiếp với flight controller qua cổng serial (USB, UART hoặc module LoRa ở chế độ transparent) bằng **MAVLink** (ArduPilot) hoặc **MSP** (Betaflight/INAV, chỉ đọc telemetry).
+A drone ground control station (GCS) written in **C++17 / Qt 6**. The app talks to a flight controller over a serial port (USB, UART, or a LoRa module in transparent mode) using **MAVLink** (ArduPilot) or **MSP** (Betaflight/INAV, telemetry read-only).
 
 ```
 PC App <-> COM/USB <-> LoRa ground <-> LoRa air <-> UART/TELEM <-> Flight Controller
 ```
 
-## Tính năng
+## Features
 
-- **Kết nối:** tự nhận diện MAVLink hoặc MSP trên cùng một cổng, tự reconnect khi rút/cắm lại thiết bị, nhớ cổng và baud lần trước.
-- **Lệnh bay (MAVLink):** ARM, DISARM, TAKE OFF, LAND, RETURN HOME, GO TO toạ độ.
-- **An toàn:**
-  - Nút bay chỉ bấm được khi đã kết nối.
-  - ARM, DISARM và TAKE OFF có hộp xác nhận.
-  - Toạ độ và độ cao được kiểm tra trước khi gửi.
-  - Cảnh báo **HEARTBEAT LOST** khi mất sóng quá 5 giây.
-- **Telemetry:** pin (% và V), GPS (fix, số vệ tinh), vị trí, độ cao tương đối, tốc độ, roll/pitch/yaw, flight mode và trạng thái ARMED/DISARMED, RSSI radio.
-- **Link health:** RX/TX B/s, packet/s, tuổi của heartbeat và message gần nhất.
-- **Bản đồ OpenStreetMap:** zoom bằng cuộn chuột, kéo để di chuyển. Tile được cache xuống đĩa nên vùng đã xem vẫn hiện khi mất mạng.
-- **Biểu đồ attitude:** roll, pitch, yaw theo thời gian thực.
-- **Event log:** COMMAND_ACK, STATUSTEXT và các lệnh đã gửi.
+- **Connection:** detects MAVLink or MSP automatically on the same port, reconnects when the device is unplugged and plugged back in, and remembers the last port and baud rate.
+- **Flight commands (MAVLink):** ARM, DISARM, TAKE OFF, LAND, RETURN HOME, GO TO coordinates.
+- **Safety:**
+  - Flight buttons are enabled only when connected.
+  - ARM, DISARM and TAKE OFF ask for confirmation.
+  - Coordinates and altitude are validated before sending.
+  - A **HEARTBEAT LOST** warning appears when the link is silent for more than 5 seconds.
+- **Telemetry:** battery (% and V), GPS (fix, satellites), position, relative altitude, speed, roll/pitch/yaw, flight mode, ARMED/DISARMED state, radio RSSI.
+- **Link health:** RX/TX B/s, packets/s, age of the last heartbeat and last message.
+- **OpenStreetMap map:** zoom with the scroll wheel, drag to pan. Tiles are cached on disk, so areas you have already viewed still show without a network connection.
+- **Attitude chart:** roll, pitch and yaw in real time.
+- **Event log:** COMMAND_ACK, STATUSTEXT and the commands that were sent.
 
-## Yêu cầu
+## Requirements
 
-- Qt 6 với các module **Widgets, SerialPort, Network**
+- Qt 6 with the **Widgets, SerialPort and Network** modules
 - CMake 3.16+
-- Trình biên dịch C++17 tương thích với bản Qt đã cài (MinGW hoặc MSVC trên Windows, GCC hoặc Clang trên Linux)
+- A C++17 compiler compatible with your Qt install (MinGW or MSVC on Windows, GCC or Clang on Linux)
 
-## Build và chạy
+## Build and run
 
-### Windows (script có sẵn)
+### Windows (included script)
 
 ```bat
 run_cpp.bat
 ```
 
-Script sẽ configure, build, chạy test parser rồi mở app. Theo mặc định, script tìm Qt và MinGW trong `tools\qt` và `tools\mingw` của repo, cùng CMake và Ninja trên `PATH`. Nếu đã cài Qt và MinGW ở nơi khác, dùng một cặp tương thích và chỉ định thư mục trước khi chạy.
+The script configures, builds, runs the parser tests and then opens the app. By default it looks for Qt and MinGW in the repository's `tools\qt` and `tools\mingw` folders, and for CMake and Ninja on `PATH`. If Qt and MinGW are installed elsewhere, use a compatible pair and set their folders before running:
 
 ```bat
-set "QT_DIR=<thu-muc-Qt-mingw_64>"
-set "MINGW_DIR=<thu-muc-MinGW-tuong-thich>"
+set "QT_DIR=<Qt-mingw_64-folder>"
+set "MINGW_DIR=<compatible-MinGW-folder>"
 run_cpp.bat
 ```
 
-Có thể đặt `CMAKE_EXE` và `NINJA_EXE` để chỉ định file thực thi.
+You can also set `CMAKE_EXE` and `NINJA_EXE` to point to the executables.
 
-### CMake (mọi hệ điều hành)
+### CMake (any OS)
 
 ```bash
-cmake -S . -B build -DCMAKE_PREFIX_PATH=<đường-dẫn-Qt>
+cmake -S . -B build -DCMAKE_PREFIX_PATH=<path-to-Qt>
 cmake --build build --config Release
-ctest --test-dir build --output-on-failure   # test parser MAVLink/MSP
+ctest --test-dir build --output-on-failure   # MAVLink/MSP parser tests
 ```
 
-File chạy: `build/DroneAutomationCpp` (Windows: `build\DroneAutomationCpp.exe`, hoặc `build\Release\...` với generator multi-config). Cũng có thể mở `CMakeLists.txt` bằng Qt Creator.
+The executable is `build/DroneAutomationCpp` (Windows: `build\DroneAutomationCpp.exe`, or `build\Release\...` with a multi-config generator). You can also open `CMakeLists.txt` in Qt Creator.
 
-## Thử không cần drone (simulator)
+## Try it without a drone (simulator)
 
-`test_mavlink.py` giả lập một drone gửi HEARTBEAT, ATTITUDE, GPS, vị trí và pin.
+`test_mavlink.py` simulates a drone that sends HEARTBEAT, ATTITUDE, GPS, position and battery messages.
 
-1. Tạo một cặp cổng COM ảo nối với nhau, ví dụ bằng [com0com](https://com0com.sourceforge.net/) trên Windows (COM7 ↔ COM8) hoặc `socat` trên Linux.
-2. Chạy simulator trên một đầu:
+1. Create a pair of linked virtual COM ports, for example with [com0com](https://com0com.sourceforge.net/) on Windows (COM7 ↔ COM8) or `socat` on Linux.
+2. Run the simulator on one end:
    ```bash
    pip install pymavlink pyserial
    python test_mavlink.py COM7
    ```
-3. Trong app, chọn đầu còn lại (COM8), baud `115200`, rồi bấm **Connect**.
+3. In the app, select the other end (COM8), set the baud rate to `115200` and click **Connect**.
 
-Simulator chỉ gửi telemetry và không trả lời lệnh, nên các nút ARM/TAKE OFF sẽ không nhận được ACK.
+The simulator only sends telemetry and does not answer commands, so the ARM and TAKE OFF buttons will not receive an ACK.
 
-## Sử dụng
+## Usage
 
-1. **Refresh**, chọn cổng COM, chọn baud (thường là 57600 hoặc 115200), rồi bấm **Connect**.
-2. Chờ trạng thái chuyển sang **Connected** và Link Health báo **Healthy**.
-3. **TAKE OFF:** app tự chuyển sang mode GUIDED. Độ cao lấy từ ô Altitude (mặc định 5 m, giới hạn 0–120 m, tương đối so với home).
-4. **GO TO TARGET:** nhập latitude, longitude, altitude rồi bấm nút. Drone được chuyển sang GUIDED và bay tới điểm đó.
-5. **DISARM** tắt động cơ ngay lập tức. Nếu drone đang bay, drone sẽ **rơi**, nên chỉ dùng khi khẩn cấp hoặc đã hạ cánh.
+1. Click **Refresh**, choose the COM port and the baud rate (usually 57600 or 115200), then click **Connect**.
+2. Wait for the status to change to **Connected** and for Link Health to report **Healthy**.
+3. **TAKE OFF:** the app switches to GUIDED mode by itself. The altitude comes from the Altitude field (default 5 m, limited to 0–120 m, relative to home).
+4. **GO TO TARGET:** enter latitude, longitude and altitude, then click the button. The drone is switched to GUIDED and flies to that point.
+5. **DISARM** stops the motors immediately. If the drone is airborne, it will **fall**, so use it only in an emergency or after landing.
 
-> ⚠️ Luôn thử app với drone **đã tháo cánh** trước. Kiểm tra failsafe trên flight controller và tuân thủ quy định bay tại địa phương. Giới hạn 120 m nằm ở `MaxAltitudeM` trong `main.cpp`.
+> ⚠️ Always try the app first with a drone that has its **propellers removed**. Check the failsafes on the flight controller and follow local flight regulations. The 120 m limit is `MaxAltitudeM` in `main.cpp`.
 
-Hướng dẫn chi tiết từng màn hình nằm trong [APP_USAGE_GUIDE_VI.txt](APP_USAGE_GUIDE_VI.txt). Giải thích code và các cách kết nối (LoRa, USB, telemetry radio) nằm trong [CODE_AND_CONNECTION_GUIDE_VI.txt](CODE_AND_CONNECTION_GUIDE_VI.txt).
+A screen-by-screen guide is in [APP_USAGE_GUIDE_VI.txt](APP_USAGE_GUIDE_VI.txt). An explanation of the code and of the connection options (LoRa, USB, telemetry radio) is in [CODE_AND_CONNECTION_GUIDE_VI.txt](CODE_AND_CONNECTION_GUIDE_VI.txt). Both guides are written in Vietnamese.
 
-## MAVLink message hỗ trợ
+## Supported MAVLink messages
 
-| Nhận từ drone | Gửi lên drone |
+| Received from the drone | Sent to the drone |
 |---|---|
 | HEARTBEAT, SYS_STATUS, GPS_RAW_INT, GLOBAL_POSITION_INT, ATTITUDE, RADIO_STATUS, COMMAND_ACK, STATUSTEXT | HEARTBEAT (GCS), REQUEST_DATA_STREAM, COMMAND_LONG (ARM/DISARM, TAKEOFF, LAND, RTL), SET_MODE, SET_POSITION_TARGET_GLOBAL_INT |
 
-Nhận được cả MAVLink v1 và v2; app gửi đi bằng v1. Tên flight mode theo bảng của **ArduCopter**.
+Both MAVLink v1 and v2 are accepted on receive; the app sends v1. Flight mode names follow the **ArduCopter** table.
 
-MSP (chỉ đọc): API/FC version, STATUS, ATTITUDE, ALTITUDE, RAW_GPS, ANALOG, BATTERY_STATE.
+MSP (read-only): API/FC version, STATUS, ATTITUDE, ALTITUDE, RAW_GPS, ANALOG, BATTERY_STATE.
 
-## Cấu trúc mã nguồn
+## Source layout
 
 ```
-main.cpp                 UI Qt, MavlinkWorker (chạy trong QThread riêng), bản đồ, biểu đồ
-mavlink_protocol.h       Parser/encoder MAVLink + MSP (CRC, framing, resync)
-tests/test_protocol.cpp  Unit test parser, dùng frame mẫu sinh từ pymavlink
-test_mavlink.py          Simulator drone giả lập
-run_cpp.bat              Script build và chạy trên Windows
+main.cpp                 Qt UI, MavlinkWorker (runs in its own QThread), map, charts
+mavlink_protocol.h       MAVLink + MSP parser/encoder (CRC, framing, resync)
+tests/test_protocol.cpp  Parser unit tests, using sample frames generated with pymavlink
+test_mavlink.py          Simulated drone
+run_cpp.bat              Build-and-run script for Windows
 ```
 
-## Giới hạn hiện tại
+## Current limitations
 
-- Lệnh bay chỉ hỗ trợ ArduPilot qua MAVLink. Link MSP chỉ đọc telemetry.
-- Chưa có: tự dò baud, xem gói MAVLink thô, xuất log ra file, upload mission.
+- Flight commands work only with ArduPilot over MAVLink. The MSP link is telemetry-only.
+- Not implemented yet: automatic baud detection, a raw MAVLink packet view, log export to a file, mission upload.
